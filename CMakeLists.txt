@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 project(robot_localization)
 
 if(NOT WIN32)
@@ -242,6 +242,16 @@ if(BUILD_TESTING)
     ENV NODE_TYPE=ukf
   WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 
+  #### AUTOSTART TESTS ####
+  foreach(node_type ekf ukf)
+    ament_add_test(
+      test_${node_type}_autostart
+      GENERATE_RESULT_FOR_RETURN_CODE_ZERO
+      TIMEOUT 60
+      COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/test/test_autostart.py" $<TARGET_FILE:${node_type}_node>
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+  endforeach()
+
   #### DATA TESTS #####
 #  ament_add_gtest(test_ekf_localization_node_bag1 test/test_localization_node_bag_pose_tester.cpp)
 #  target_link_libraries(test_ekf_localization_node_bag1 ${library_name})
@@ -281,7 +291,7 @@ if(BUILD_TESTING)
 
   #### EARTH CHAIN TESTS ####
   ament_add_gtest(test_earth_chain test/test_earth_chain.cpp)
-  target_link_libraries(test_earth_chain ${library_name})
+  target_link_libraries(test_earth_chain ${library_name} ${GeographicLib_LIBRARIES})
 
   ament_add_gtest_executable(test_ros_robot_localization_listener
                   test/test_ros_robot_localization_listener.cpp)
