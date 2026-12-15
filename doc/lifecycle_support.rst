@@ -27,6 +27,11 @@ Manage the lifecycle of a running node (replace ``/ekf_node`` with your node nam
    ros2 lifecycle set /ekf_node cleanup
    ros2 lifecycle set /ekf_node shutdown
 
+Nodes started without the launch files
+--------------------------------------
+
+Set the node's ``autostart`` parameter to ``true`` and the node configures and activates itself before it spins, on every start of its process. If that fails, the process exits with code 1. The parameter defaults to ``false``. Use it in place of the launch argument, not with it.
+
 Notes
 -----
 
