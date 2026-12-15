@@ -9,6 +9,7 @@ import time
 from lifecycle_msgs.msg import State
 from lifecycle_msgs.srv import GetState
 import rclpy
+from rosgraph_msgs.msg import Clock
 
 NAME = 'test_autostart'
 
@@ -53,6 +54,24 @@ def main(executable):
     process = start(executable)
     try:
         wait_for_state(node, State.PRIMARY_STATE_UNCONFIGURED)
+    finally:
+        stop(process)
+
+    # On simulated time, activation waits for a clock that starts after the node does.
+    process = start(executable, 'autostart:=true', 'use_sim_time:=true')
+    try:
+        time.sleep(1.0)
+        assert process.poll() is None
+        clock = node.create_publisher(Clock, '/clock', 10)
+        sim_time = Clock()
+
+        def tick():
+            sim_time.clock.sec += 1
+            clock.publish(sim_time)
+
+        timer = node.create_timer(0.05, tick)
+        wait_for_state(node, State.PRIMARY_STATE_ACTIVE)
+        node.destroy_timer(timer)
     finally:
         stop(process)
 
