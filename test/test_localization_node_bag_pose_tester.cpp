@@ -65,8 +65,10 @@ TEST(BagTest, PoseCheck) {
   auto filteredSub = node->create_subscription<nav_msgs::msg::Odometry>(
     "/odometry/filtered", rclcpp::QoS(1), filterCallback);
 
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node);
   while (rclcpp::ok()) {
-    rclcpp::spin_some(node);
+    executor.spin_some();
     rclcpp::Rate(3).sleep();
   }
 
